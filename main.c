@@ -1,18 +1,18 @@
 
 /*outlines:
-1-load dictionary and tokenize the input
-2-after definig the avl tree and rotation functions
-3-impelement the insert dunction with all that it needs to maintain the avl invariant
-4-print out the hight and the count of nodes in the avl tree
-5-take the input and search for the word in the avl tree 
-(a) If the word exists, you will print that the word is correct.
+1-load dictionary and tokenize the input[lsa]
+2-after definig the avl tree and rotation functions[fadel leftrotate rightleftrotate]
+3-impelement the insert dunction with all that it needs to maintain the avl invariant[done bs lsa balance factor not done yet]
+4-print out the hight and the count of nodes in the avl tree[done waiting to be tested]
+5-take the input and search for the word in the avl tree [done]
+(a) If the word exists, you will print that the word is correct.[done]
 (b) If the word does not exist, you will print three suggestions for
 the correct word:
 A. The word in the last node you reached before declaring that the
-word does not exist.
-B. The word in the inorder predecessor of that node in Part A.
-C. The word in the inorder successor of that node in Part A 
-6-free the avl tree and all the memory used by the program before exiting.
+word does not exist.[done]
+B. The word in the inorder predecessor of that node in Part A.[notdone yet]
+C. The word in the inorder successor of that node in Part A [not done yet]
+6-free the avl tree and all the memory used by the program before exiting.[lsa]
 and we're done i guess
 */
 
@@ -77,6 +77,7 @@ Avlnode *rotateLeftRight(Avlnode*y) //double rotation LR
 }
 
 //the rotaterightleft for RL case
+//int findmax(Avlnode *root)
 int findmin(Avlnode *root)
 {  if(root==NULL)
     return -1;
@@ -85,23 +86,109 @@ int findmin(Avlnode *root)
     {
         currentnode=currentnode->left;
     }
-    return currentnode->word;
+    return (currentnode->word);
+}
+
+Avlnode* insert(Avlnode*node,char*word) // word by word 
+{  if(node==NULL)
+    {
+     return newnode(word);
+      
+    }
+    else if(strcasecmp(word,(node->word))<0)
+    {
+         node->left=insert(node->left,word);
+    }else if(strcasecmp(word,(node->word))>0)
+    {
+         node->right=insert(node->right,word);
+    }
+    return node;
+    // update el height 
+    node->height=1+max(getHeight(node->left),getHeight(node->right));
+    int balance=getBalance(node);
+    //check for unbalance and do the rotations
+    //left left
+    if(balance>1 && strcasecmp(word,node->left->word)<0)
+     return rotateRight(node);
+    //right right
+    if(balance<-1 && strcasecmp(word,node->right->word)>0)
+     return rotateLeft(node);
+    //left right
+    if(balance>1 && strcasecmp(word,node->left->word)>0)
+     return rotateLeftRight(node);
+    //right left
+    if(balance<-1 && strcasecmp(word,node->right->word)<0)
+     return rotateRightLeft(node);
+
+}
+Avlnode* search_with_trace(Avlnode*root,char*word) // will use it to get seggestions (a)
+{ 
+   Avlnode*current=root;
+   Avlnode*lastnode=NULL;
+    while(current!=NULL) //loop till find the word
+    {
+        lastnode=current;
+        int cmp=strcasecmp(word,current->word);
+        if(cmp==0)
+        return current; //found
+        else if(cmp<0)
+        current=current->left;
+        else
+        current=current->right;
+    }
+    return lastnode;
 }
 int countnodes(Avlnode*root)
 {
-
+    if(root==NULL)
+    return 0;
+    return 1+countnodes(root->left)+countnodes(root->right);
 }
 void freeavl(Avlnode*root)
 {
-
+    if(root==NULL)
+    return;
+    freeavl(root->left);
+    freeavl(root->right);
+    free(root);
 }
 
-//search and ui functions
+Avlnode* loadDictionary(const char*filename)
+{ FILE*file=fopen(filename,"r");
+    if(file==NULL)
+    {
+        printf("Error opening file\n");
+        return NULL;
+    }
+    Avlnode*root=NULL;
+    char word[100];
+    while(fgets(word,100,file))
+    {   
+         word[strcspn(word, "\n")] = '\0'; //remove new line character
+        root=insert(root,word);
+    }
+    fclose(file);
+    return root;
+}
+
 
 
 
 int main()
-{
-    printf("Data Structures Project\n");
+{printf("Loading dictionary...\n");
+    //call load function pu it in a tree 
+Avlnode*Dictionarytree=loadDictionary("dictionary.txt");
+    if(Dictionarytree==NULL)
+    {
+        printf("Failed to load dictionary\n");
+        return 1;
+    }
+    printf("Dictionary loaded successfully.\n");
+    printf("-------------------------------\n");
+    printf("Height : %d\n", getHeight(Dictionarytree));
+    printf("Size : %d\n", countnodes(Dictionarytree));
+
+
+
     return 0;
 }
