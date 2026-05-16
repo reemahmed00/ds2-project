@@ -1,0 +1,7 @@
+# depslib dependency file v1.0
+1778905665 source:c:\users\nadah\onedrive\desktop\ass_term_4\datastructure\ds2-project\ds2\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<ctype.h>
+

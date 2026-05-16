@@ -1,4 +1,3 @@
-
 /*outlines:
 1-load dictionary and tokenize the input[lsa]
 2-after definig the avl tree and rotation functions[fadel leftrotate rightleftrotate]
@@ -26,7 +25,7 @@ typedef struct Avlnode
     struct Avlnode *left;
     struct Avlnode *right;
     int height;
-} Avlnode;
+} Avlnode; 
 int getHeight(Avlnode *n)
 {
     if (n == NULL)
